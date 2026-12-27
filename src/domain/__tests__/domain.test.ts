@@ -25,7 +25,7 @@ const parseMailto = (url: string) => {
 for (const language of ['ja', 'en'] as const) {
   test(`お問い合わせ（${language}）: 宛先・件名（日本語で固定）・本文にアプリと OS のバージョンだけが入る`, () => {
     const m = parseMailto(buildMailtoUrl(language, '1.2.0', 'Android 14'))
-    assert.equal(m.addr, 'keis.one.work@gmail.com')
+    assert.equal(m.addr, 'contact@keisone.com')
     assert.equal(m.subject, '【アプリのお問い合わせ】kaomoji-diary について')
     assert.ok(m.body?.includes('1.2.0'))
     assert.ok(m.body?.includes('Android 14'))
@@ -46,7 +46,7 @@ test('お問い合わせの本文のひな形（日本語）と、端末の機�
     assert.equal(infoLines.length, 2)
     assert.doesNotMatch(body, /model|機種|Pixel|Galaxy/i)
   }
-  assert.equal(CONTACT_EMAIL, 'keis.one.work@gmail.com')
+  assert.equal(CONTACT_EMAIL, 'contact@keisone.com')
   assert.equal(CONTACT_SUBJECT, '【アプリのお問い合わせ】kaomoji-diary について')
 })
 
