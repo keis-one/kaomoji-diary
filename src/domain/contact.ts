@@ -5,7 +5,7 @@
  */
 import type { Language } from '@/types'
 
-export const CONTACT_EMAIL = 'contact@keisone.com'
+export const CONTACT_EMAIL = 'support@keisone.com'
 export const CONTACT_SUBJECT = '【アプリのお問い合わせ】kaomoji-diary について'
 export const DEVELOPER_NAME = 'Keis Apps'
 
