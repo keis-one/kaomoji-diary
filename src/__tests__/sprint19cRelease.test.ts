@@ -22,9 +22,9 @@ const listSourceFiles = (dir: string): string[] =>
 
 // ── version・versionCode ─────────────────────────────
 
-test('app.json の version は 2.0.0（MAJOR = ストア申請）で、android.versionCode を固定で持たない（EAS の remote 管理）', () => {
+test('app.json の version は 2.0.1（2.0.0 のストア申請の後の PATCH: お問い合わせの宛先の変更）で、android.versionCode を固定で持たない（EAS の remote 管理）', () => {
   const appJson = JSON.parse(read('app.json'))
-  assert.equal(appJson.expo.version, '2.0.0')
+  assert.equal(appJson.expo.version, '2.0.1')
   assert.equal(appJson.expo.android?.versionCode, undefined)
   assert.equal(appJson.expo.ios?.buildNumber, undefined)
 })
