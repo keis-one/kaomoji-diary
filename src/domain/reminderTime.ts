@@ -32,3 +32,26 @@ export const effectiveReminderTime = (q: Pick<Question, 'reminderTime' | 'lastVa
     : isValidReminderTime(q.lastValidReminderTime)
       ? q.lastValidReminderTime
       : DEFAULT_REMINDER_TIME
+
+/**
+ * 時刻の欄に打った（貼り付けた）文字を、欄に表示する形にする（2.0.2「時刻の入力」）。
+ *
+ * - 全角の数字・「：」は半角にし、それ以外の文字は無視する
+ * - 「:」は 3 文字目の数字で入れる（21 → 21:3）。2 文字以下では付けないので、消すときに「:」で止まらない
+ * - 最初の数字が 3〜9 なら 1 桁の時とみなす（730 → 7:30）
+ * - すでに「:」で時と分に分かれているときは、その区切りに従う（7:3 → 7:30、貼り付けた 2:30 はそのまま）
+ *
+ * 不正な時刻（24:60 など）は直さない。正しいかは isValidReminderTime、離れたときの戻し先は effectiveReminderTime
+ */
+export const formatReminderTimeInput = (raw: string): string => {
+  const text = raw
+    .replace(/[０-９：]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/[^0-9:]/g, '')
+  const separated = /^(\d{1,2}):(.*)$/.exec(text)
+  const digits = text.replace(/:/g, '')
+  const hourLength = separated ? separated[1].length : /^[3-9]/.test(digits) ? 1 : 2
+  const hour = digits.slice(0, hourLength)
+  const minute = digits.slice(hourLength, hourLength + 2)
+  if (separated) return minute ? `${hour}:${minute}` : hour
+  return digits.length <= 2 ? digits : `${hour}:${minute}`
+}

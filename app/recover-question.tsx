@@ -5,10 +5,11 @@
  * 進むと、記録の最も新しい問いIDを引き継いで問いを作り直し（リマインダーは OFF）、ホームへ移る。
  */
 import { useState } from 'react'
-import { View, Text, TextInput, Pressable, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
+import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from 'react-native'
 import { router } from 'expo-router'
 import { useDiaryStore } from '@/store'
 import { t } from '@/i18n/strings'
+import { KeyboardSafeView } from '@/components/KeyboardSafeView'
 
 export default function RecoverQuestionScreen() {
   const language = useDiaryStore((s) => s.settings.language)
@@ -35,7 +36,7 @@ export default function RecoverQuestionScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#fff' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardSafeView backgroundColor="#fff">
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Text style={styles.message}>{s.recoverMessage}</Text>
 
@@ -64,7 +65,7 @@ export default function RecoverQuestionScreen() {
           <Text style={styles.nextBtnText}>{s.recoverStart}</Text>
         </Pressable>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardSafeView>
   )
 }
 

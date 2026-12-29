@@ -7,8 +7,6 @@ import {
   StyleSheet,
   ScrollView,
   Switch,
-  KeyboardAvoidingView,
-  Platform,
   Linking,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -24,6 +22,8 @@ import { t } from '@/i18n/strings'
 import { buildMailtoUrl, openContactMail, DEVELOPER_NAME } from '@/domain/contact'
 import { openPrivacyPolicy } from '@/domain/privacyPolicy'
 import { getAppVersion, getOsVersion } from '@/utils/appInfo'
+import { KeyboardSafeView } from '@/components/KeyboardSafeView'
+import { ReminderTimeInput } from '@/components/ReminderTimeInput'
 import { BusyOverlay, ConfirmDialog } from '@/components/Dialogs'
 import { ExportScreen } from '@/screens/settings/ExportScreen'
 import { ImportScreen } from '@/screens/settings/ImportScreen'
@@ -122,7 +122,7 @@ const SettingsMain: React.FC<{ onOpen: (v: View_) => void }> = ({ onOpen }) => {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+    <KeyboardSafeView>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.pageTitle}>{s.settingsTitle}</Text>
 
@@ -175,13 +175,11 @@ const SettingsMain: React.FC<{ onOpen: (v: View_) => void }> = ({ onOpen }) => {
               <Text style={styles.itemLabel}>{s.reminder}</Text>
               <View style={styles.reminderRight}>
                 {q.reminderEnabled && (
-                  <TextInput
+                  <ReminderTimeInput
                     style={styles.reminderTimeInput}
                     value={q.reminderTime}
-                    onChangeText={(v) => updateReminderTime(q.id, v)}
-                    onEndEditing={(e) => finishReminderTimeEdit(q.id, e.nativeEvent.text)}
-                    maxLength={5}
-                    keyboardType="numbers-and-punctuation"
+                    onChangeRaw={(raw) => updateReminderTime(q.id, raw)}
+                    onFinish={(raw) => finishReminderTimeEdit(q.id, raw)}
                   />
                 )}
                 <Switch
@@ -286,7 +284,7 @@ const SettingsMain: React.FC<{ onOpen: (v: View_) => void }> = ({ onOpen }) => {
         ]}
       />
       <BusyOverlay visible={resetting} message={s.resetting} />
-    </KeyboardAvoidingView>
+    </KeyboardSafeView>
   )
 }
 

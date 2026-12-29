@@ -31,7 +31,7 @@ export type ReminderResult =
   | 'saved'
   | 'noQuestion'
 
-import { effectiveReminderTime, isValidReminderTime } from '@/domain/reminderTime'
+import { effectiveReminderTime, formatReminderTimeInput, isValidReminderTime } from '@/domain/reminderTime'
 export { isValidReminderTime } from '@/domain/reminderTime'
 
 export const createReminderController = (deps: ReminderDeps) => {
@@ -89,26 +89,37 @@ export const createReminderController = (deps: ReminderDeps) => {
     return store.getState().scheduleQuestionReminder(ticket, scheduleFn, { reminderTime: time })
   }
 
+  /** 時刻欄に文字を打ったとき。「:」を入れた形（formatReminderTimeInput）にして changeTime へ渡す */
+  const typeTime = (questionId: string, raw: string): Promise<ReminderResult> =>
+    changeTime(questionId, formatReminderTimeInput(raw))
+
   /**
-   * 時刻欄の編集を終えたとき（フォーカスが外れた・確定した）。正しい時刻なら changeTime と同じ。
+   * 時刻欄の編集を終えたとき（フォーカスが外れた・確定した）。raw は欄の文字（「:」を入れる前のこともある）。
+   * 正しい時刻なら changeTime と同じ。ただし打ち終えた時点の時刻から変わっていなければ、予約し直さない。
    * 入力途中のまま離れたら、最後の正しい時刻（予約している時刻）に戻す
    */
-  const finishTimeEdit = async (questionId: string, time: string): Promise<ReminderResult> => {
-    if (isValidReminderTime(time)) return changeTime(questionId, time)
+  const finishTimeEdit = async (questionId: string, raw: string): Promise<ReminderResult> => {
+    const time = formatReminderTimeInput(raw)
     const question = store.getState().settings.questions.find((q) => q.id === questionId)
     if (!question) return 'noQuestion'
+    if (isValidReminderTime(time)) {
+      const unchanged = question.reminderTime === time && question.lastValidReminderTime === time
+      return unchanged ? 'saved' : changeTime(questionId, time)
+    }
     store.getState().updateQuestion(questionId, { reminderTime: effectiveReminderTime({ ...question, reminderTime: time }) })
     return 'saved'
   }
 
-  return { toggle, changeTime, finishTimeEdit }
+  return { toggle, changeTime, typeTime, finishTimeEdit }
 }
 
 export interface OnboardingInput {
   label: string
   language: Language
   reminderEnabled: boolean
+  /** 時刻の欄の値。不正・入力途中なら lastValidReminderTime、それも無ければ 21:00 にして保存する */
   reminderTime: string
+  lastValidReminderTime?: string
 }
 
 /**
@@ -121,8 +132,12 @@ export const finishOnboarding = async (
   input: OnboardingInput,
 ): Promise<'done' | 'saveFailed' | 'discarded'> => {
   const { store } = deps
+  const reminderTime = effectiveReminderTime({
+    reminderTime: formatReminderTimeInput(input.reminderTime),
+    lastValidReminderTime: input.lastValidReminderTime,
+  })
   try {
-    await store.getState().completeOnboarding(input.label, input.language, input.reminderEnabled, input.reminderTime)
+    await store.getState().completeOnboarding(input.label, input.language, input.reminderEnabled, reminderTime)
   } catch {
     return 'saveFailed'
   }
