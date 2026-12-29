@@ -7,8 +7,8 @@
  * Play Console の「プライバシーポリシー」の URL 欄も同じ URL に直す。
  */
 
-/** 暫定値: keis-portfolio（Azure Static Web Apps の既定のドメイン）に作るアプリ別のページ。日英は同じページに載せる */
-export const PRIVACY_POLICY_URL = 'https://gray-glacier-029e9c800.7.azurestaticapps.net/privacy/kaomoji-diary.html'
+/** keis-portfolio（独自ドメイン keisone.com で公開）にあるアプリ別のページ（オーナー決定 2026-12-29）。日英は同じページに載せる */
+export const PRIVACY_POLICY_URL = 'https://www.keisone.com/privacy/kaomoji-diary'
 
 /**
  * 端末のブラウザでプライバシーポリシーを開く。開けなかった（ブラウザが無い・無効等で openUrl が失敗した）ときは
