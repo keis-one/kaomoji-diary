@@ -47,6 +47,11 @@ test('プライバシーポリシーの URL は keisone.com のページで、�
   const host = new URL(PRIVACY_POLICY_URL).host
   const having = files.filter((f) => readFileSync(f, 'utf8').includes(host)).map(rel)
   assert.deepEqual(having, ['src/domain/privacyPolicy.ts'])
+  // 同じファイルの中での重複と、旧ホストの残りも検出する
+  const countAll = (needle: string): number =>
+    files.reduce((sum, f) => sum + readFileSync(f, 'utf8').split(needle).length - 1, 0)
+  assert.equal(countAll('https://www.keisone.com/privacy'), 1)
+  assert.equal(countAll('azurestaticapps.net'), 0)
 })
 
 test('プライバシーポリシーを開く: 既定で定数の URL を開き、失敗したら URL を表示する画面への切り替え（fallback）', async () => {
