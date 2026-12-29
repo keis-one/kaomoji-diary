@@ -1,9 +1,19 @@
 {
   "expo": {
-    "name": "今日、〇〇できた？ -Did you ___ today?-",
+    "name": "Did You Do It Today?",
     "slug": "kaomoji-diary",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "scheme": "kaomojiDiary",
+    "locales": {
+      "ja": {
+        "android": {
+          "app_name": "今日、〇〇できた？"
+        },
+        "ios": {
+          "CFBundleDisplayName": "今日、〇〇できた？"
+        }
+      }
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

@@ -22,11 +22,32 @@ const listSourceFiles = (dir: string): string[] =>
 
 // ── version・versionCode ─────────────────────────────
 
-test('app.json の version は 2.0.1（2.0.0 のストア申請の後の PATCH: お問い合わせの宛先の変更）で、android.versionCode を固定で持たない（EAS の remote 管理）', () => {
+test('app.json の version は 2.0.2（PATCH: 端末のアプリ名を言語で切り替える）で、android.versionCode を固定で持たない（EAS の remote 管理）', () => {
   const appJson = JSON.parse(read('app.json'))
-  assert.equal(appJson.expo.version, '2.0.1')
+  assert.equal(appJson.expo.version, '2.0.2')
   assert.equal(appJson.expo.android?.versionCode, undefined)
   assert.equal(appJson.expo.ios?.buildNumber, undefined)
+})
+
+test('端末のアプリ名: 既定は英語名、日本語は「今日、〇〇できた？」で、旧い副題を残さない（2.0.2）', () => {
+  const raw = read('app.json')
+  const { expo } = JSON.parse(raw)
+  assert.equal(expo.name, 'Did You Do It Today?')
+  // android / ios の下に分けて置く（直下に置くと、iOS のキーが Android の strings.xml に混ざる）
+  assert.deepEqual(expo.locales, {
+    ja: {
+      android: { app_name: '今日、〇〇できた？' },
+      ios: { CFBundleDisplayName: '今日、〇〇できた？' },
+    },
+  })
+  assert.equal(raw.includes('Did you ___ today?'), false)
+})
+
+test('アプリ名を変えても slug・scheme・パッケージ ID は変えない（上書き更新で記録を残すため）', () => {
+  const { expo } = JSON.parse(read('app.json'))
+  assert.equal(expo.slug, 'kaomoji-diary')
+  assert.equal(expo.scheme, 'kaomojiDiary')
+  assert.equal(expo.android.package, 'com.keisone.apps.kaomojiDiary')
 })
 
 test('eas.json: versionCode は EAS の remote 管理、production だけ自動で加算する', () => {
