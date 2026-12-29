@@ -41,8 +41,8 @@ test('eas.json: versionCode は EAS の remote 管理、production だけ自動�
 
 // ── プライバシーポリシー ─────────────────────────────
 
-test('プライバシーポリシーの URL は https で、ソースの中で定数の 1 か所にだけ書く', () => {
-  assert.match(PRIVACY_POLICY_URL, /^https:\/\/[^\s]+\.html$/)
+test('プライバシーポリシーの URL は keisone.com のページで、ソースの中で定数の 1 か所にだけ書く', () => {
+  assert.equal(PRIVACY_POLICY_URL, 'https://www.keisone.com/privacy/kaomoji-diary')
   const files = [...listSourceFiles(path.join(ROOT, 'app')), ...listSourceFiles(path.join(ROOT, 'src'))]
   const host = new URL(PRIVACY_POLICY_URL).host
   const having = files.filter((f) => readFileSync(f, 'utf8').includes(host)).map(rel)
